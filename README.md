@@ -70,7 +70,16 @@ open /Applications/LexiSnap.app
 
 ### 导入完整版 ECDICT 77 万词离线词库（三端通用，强烈推荐）
 
-安装包已内置开箱即用的精简示例库。如需完整的 **~77 万词条** 离线中英双向词典，执行以下任一命令即可（无需修改设置，重启或保存路径后自动生效）：
+安装包已内置开箱即用的 92 词精简示例库。如需完整的 **770,611 词条** 离线中英双向词典，推荐直接下载预构建好的 SQLite 词库包（基于开源 [skywind3000/ECDICT](https://github.com/skywind3000/ECDICT)，MIT 协议）：
+
+- **直接下载（约 46 MB，解压后 114 MB `stardict.db`）**：
+  - [LexiSnap-ECDICT-770k-stardict.zip](https://github.com/RyderSoul/LexiSnap/releases/download/dict-ecdict-770k/LexiSnap-ECDICT-770k-stardict.zip)（[SHA-256 校验文件](https://github.com/RyderSoul/LexiSnap/releases/download/dict-ecdict-770k/LexiSnap-ECDICT-770k-stardict.zip.sha256)）
+- **导入方式**：
+  - **macOS**：解压得到 `stardict.db`，放入 `~/Library/Application Support/LexiSnap/stardict.db`（或在「偏好设置 → 离线词典」选择路径）。
+  - **iOS**：解压得到 `stardict.db`（可存入「文件」/ iCloud Drive），在 App「设置 → 离线词典 → 导入」中选择即可。
+  - **Windows**：解压得到 `stardict.db`，放入 `%APPDATA%\LexiSnap\stardict.db`（或在设置页选择路径）。
+
+也可以随时通过仓库脚本自行从上游 CSV 构建：
 
 ```bash
 # 自动下载官方 skywind3000/ECDICT 数据并构建带索引的 SQLite 词库
@@ -79,8 +88,6 @@ python3 scripts/build_ecdict.py --download --output ~/Library/Application\ Suppo
 # 或将本地已有的 ecdict.csv 转换为 SQLite 词库
 python3 scripts/build_ecdict.py --csv /path/to/ecdict.csv --output ~/Library/Application\ Support/LexiSnap/stardict.db
 ```
-
-也可以直接将现成的官方 `stardict.db` 放入 `~/Library/Application Support/LexiSnap/stardict.db`，或在「偏好设置 → 离线词典」中手动指定路径。
 
 ### 方式三：配置 AI 网关
 
