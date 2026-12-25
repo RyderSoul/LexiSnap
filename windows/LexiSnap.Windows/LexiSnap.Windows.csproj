@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <StartupObject>LexiSnap.Windows.Program</StartupObject>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>12.0</LangVersion>
+    <AssemblyName>LexiSnap</AssemblyName>
+    <RootNamespace>LexiSnap.Windows</RootNamespace>
+    <Version>0.2.0</Version>
+    <Product>LexiSnap</Product>
+    <Description>Lightweight native Windows dictionary and AI lookup client backed by Rust Core</Description>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\core\target\release\lexisnap_core.dll"
+             Link="lexisnap_core.dll"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest"
+             Condition="Exists('..\..\core\target\release\lexisnap_core.dll')" />
+    <Content Include="..\..\Resources\sample_ecdict.sqlite"
+             Link="Resources\sample_ecdict.sqlite"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest"
+             Condition="Exists('..\..\Resources\sample_ecdict.sqlite')" />
+    <Content Include="..\..\Resources\AppIcon.png"
+             Link="Resources\AppIcon.png"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest"
+             Condition="Exists('..\..\Resources\AppIcon.png')" />
+  </ItemGroup>
+
+</Project>

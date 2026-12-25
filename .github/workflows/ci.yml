@@ -1,0 +1,156 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust-core:
+    name: Rust Core Tests (Ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core
+
+      - name: Run Rust Core unit tests
+        run: cargo test --manifest-path core/Cargo.toml
+
+  macos:
+    name: macOS & iOS Build Verification
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain with iOS target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core
+
+      - name: Build Rust Core release library
+        run: cargo build --release --manifest-path core/Cargo.toml
+
+      - name: Run Swift FFI integration tests
+        run: swift test
+
+      - name: Build macOS app bundle & smoke test
+        env:
+          CODESIGN_IDENTITY: "-"
+        run: ./scripts/build_app.sh
+
+      - name: Verify iOS unsigned IPA build
+        env:
+          IOS_SKIP_SIM: "1"
+        run: ./scripts/build_ios_ipa.sh
+
+  windows:
+    name: Windows WPF Build & DLL Smoke Test
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Print .NET SDK version
+        shell: pwsh
+        run: dotnet --version
+
+      - name: Build Rust Core DLL (Release, static CRT)
+        env:
+          RUSTFLAGS: "-C target-feature=+crt-static"
+        run: cargo build --release --manifest-path core/Cargo.toml
+
+      - name: Verify lexisnap_core.dll has no VCRUNTIME140 dependency
+        shell: pwsh
+        run: |
+          $dll = "core\target\release\lexisnap_core.dll"
+          if (-not (Test-Path $dll)) {
+            throw "Expected native DLL not found at $dll"
+          }
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $dumpbin = $null
+          if (Test-Path $vswhere) {
+            $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+            if ($vsPath) {
+              $dumpbin = Get-ChildItem -Path "$vsPath\VC\Tools\MSVC" -Filter "dumpbin.exe" -Recurse -ErrorAction SilentlyContinue |
+                Where-Object { $_.FullName -match "Hostx64\\x64" } |
+                Select-Object -First 1 -ExpandProperty FullName
+            }
+          }
+          if ($dumpbin) {
+            $deps = & $dumpbin /dependents $dll | Out-String
+            Write-Host $deps
+            if ($deps -match "VCRUNTIME140") {
+              throw "lexisnap_core.dll depends on VCRUNTIME140! Expected static CRT (+crt-static)."
+            }
+          } else {
+            $ascii = [System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes($dll))
+            if ($ascii -match "VCRUNTIME140\.dll") {
+              throw "lexisnap_core.dll references VCRUNTIME140.dll! Expected static CRT (+crt-static)."
+            }
+            Write-Host "Verified via import scan: no VCRUNTIME140.dll reference."
+          }
+
+      - name: Build Windows WPF client (Release, win-x64)
+        run: dotnet build windows/LexiSnap.Windows/LexiSnap.Windows.csproj -c Release -r win-x64
+
+      - name: Run headless DLL & ECDICT smoke test from isolated empty cwd
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path "windows\LexiSnap.Windows\bin\Release\net8.0-windows10.0.19041.0\win-x64\LexiSnap.exe").Path
+          $exeDir = Split-Path -Parent $exe
+          $dll = Join-Path $exeDir "lexisnap_core.dll"
+          $sampleDb = Join-Path $exeDir "Resources\sample_ecdict.sqlite"
+          if (-not (Test-Path $dll)) {
+            throw "Expected native DLL not found next to executable: $dll"
+          }
+          if (-not (Test-Path $sampleDb)) {
+            throw "Expected bundled sample DB not found next to executable: $sampleDb"
+          }
+          $emptyCwd = Join-Path $env:RUNNER_TEMP "lexisnap_ci_smoke_cwd"
+          New-Item -ItemType Directory -Force -Path $emptyCwd | Out-Null
+          $stdoutFile = Join-Path $emptyCwd "smoke_out.txt"
+          $stderrFile = Join-Path $emptyCwd "smoke_err.txt"
+          $proc = Start-Process -FilePath $exe -ArgumentList "--smoke-test" -WorkingDirectory $emptyCwd -NoNewWindow -PassThru -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
+          $proc.WaitForExit()
+          if (Test-Path $stdoutFile) { Get-Content $stdoutFile -Encoding UTF8 }
+          if (Test-Path $stderrFile) { Get-Content $stderrFile -Encoding UTF8 }
+          if ($proc.ExitCode -ne 0) {
+            throw "LexiSnap.exe --smoke-test failed with exit code $($proc.ExitCode)"
+          }

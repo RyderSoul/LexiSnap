@@ -92,7 +92,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             onQuickLookup: { [weak self] in self?.openQuickInput() },
             onSelectionLookup: { [weak self] in self?.triggerSelectionLookup() },
             onOCRLookup: { [weak self] in self?.triggerOCRLookup() },
-            onOpenSettings: { [weak self] in self?.panelController?.showSettings() }
+            onOpenSettings: { [weak self] in self?.panelController?.showSettings() },
+            onCheckUpdates: { [weak self] in
+                guard let self else { return }
+                self.viewModel?.selectedSettingsTab = 3
+                self.panelController?.showSettings()
+                Task { @MainActor in
+                    await self.viewModel?.updateService.checkForUpdates()
+                }
+            }
         )
         menuBar.updateHotKeyLabels(
             lookup: vm.settings.hotkeyLookup,

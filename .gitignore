@@ -4,7 +4,13 @@
 /build
 /core/target
 *.xcodeproj
+!ios/LexiSnapIOS.xcodeproj
+!ios/LexiSnapIOS.xcodeproj/**
+ios/LexiSnapIOS.xcodeproj/xcuserdata/
+ios/LexiSnapIOS.xcodeproj/project.xcworkspace/xcuserdata/
 *.xcworkspace
+!ios/LexiSnapIOS.xcodeproj/project.xcworkspace
+!ios/LexiSnapIOS.xcodeproj/project.xcworkspace/contents.xcworkspacedata
 xcuserdata/
 DerivedData/
 .env
@@ -14,3 +20,20 @@ Resources/stardict.db
 Resources/ecdict.csv
 Resources/ecdict.sqlite
 *.csv
+# Multi-platform build outputs & local signing materials
+/ios/Frameworks
+/ios/build
+/windows/**/bin
+/windows/**/obj
+/publish
+/release-artifacts
+.vs/
+*.user
+*.ipa
+*.zip
+*.sha256
+*.p12
+*.pfx
+*.mobileprovision
+smoke_out.txt
+smoke_err.txt

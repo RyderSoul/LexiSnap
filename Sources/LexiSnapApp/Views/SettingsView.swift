@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 
 public struct SettingsView: View {
     @ObservedObject var viewModel: LookupViewModel
+    @ObservedObject var updateService: UpdateService
     @State private var draft: AppSettings
     @State private var accessibilityOK: Bool = PermissionChecker.isAccessibilityGranted(prompt: false)
     @State private var screenRecordingOK: Bool = PermissionChecker.isScreenRecordingGranted()
@@ -20,23 +21,28 @@ public struct SettingsView: View {
 
     public init(viewModel: LookupViewModel) {
         self.viewModel = viewModel
+        self.updateService = viewModel.updateService
         _draft = State(initialValue: viewModel.settings)
         _trackedGatewayOrigin = State(initialValue: Self.extractOrigin(from: viewModel.settings.apiBaseURL))
     }
 
     public var body: some View {
-        TabView {
+        TabView(selection: $viewModel.selectedSettingsTab) {
             aiSettingsTab
                 .tabItem { Label("AI 网关", systemImage: "sparkles") }
+                .tag(0)
 
             dictionarySettingsTab
                 .tabItem { Label("离线词典", systemImage: "book.closed") }
+                .tag(1)
 
             vocabSettingsTab
                 .tabItem { Label("个人词库", systemImage: "checklist") }
+                .tag(2)
 
             shortcutsAndPermissionsTab
                 .tabItem { Label("快捷键与权限", systemImage: "keyboard") }
+                .tag(3)
         }
         .padding(16)
         .frame(width: 580, height: 520)
@@ -369,6 +375,86 @@ public struct SettingsView: View {
 
     private var shortcutsAndPermissionsTab: some View {
         Form {
+            Section("软件更新（GitHub Releases）") {
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("当前版本 v\(updateService.currentVersion) (\(updateService.currentBuild))")
+                            .fontWeight(.medium)
+                        Text("自动校验 SHA-256 并在软件内原地替换重启")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button {
+                        Task { await updateService.checkForUpdates() }
+                    } label: {
+                        if case .checking = updateService.state {
+                            ProgressView().controlSize(.mini)
+                        } else {
+                            Text("检查更新")
+                        }
+                    }
+                    .disabled({
+                        switch updateService.state {
+                        case .checking, .downloading: return true
+                        default: return false
+                        }
+                    }())
+                }
+
+                switch updateService.state {
+                case .idle:
+                    EmptyView()
+                case .checking:
+                    Text("正在查询 GitHub 最新版本...")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                case .upToDate(let current):
+                    Label("当前 v\(current) 已是最新版本", systemImage: "checkmark.circle.fill")
+                        .font(.caption)
+                        .foregroundStyle(.green)
+                case .updateAvailable(let info):
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Label("发现新版本 v\(info.version)", systemImage: "arrow.down.circle.fill")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(Color.accentColor)
+                            Spacer()
+                            Button("查看日志") {
+                                NSWorkspace.shared.open(info.htmlURL)
+                            }
+                            .controlSize(.small)
+                            Button("立即下载并更新") {
+                                Task { await updateService.downloadAndInstall(info) }
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.small)
+                        }
+                        if !info.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            Text(info.notes)
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(4)
+                        }
+                    }
+                case .downloading(let progress):
+                    HStack(spacing: 8) {
+                        ProgressView().controlSize(.small)
+                        Text(progress)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                case .readyToRelaunch(let msg):
+                    Label(msg, systemImage: "arrow.clockwise.circle.fill")
+                        .font(.caption)
+                        .foregroundStyle(.green)
+                case .failed(let msg):
+                    Text(msg)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                }
+            }
+
             Section("通用") {
                 Toggle("登录时自动启动 LexiSnap", isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, enabled in

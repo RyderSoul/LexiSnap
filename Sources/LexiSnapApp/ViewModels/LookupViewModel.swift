@@ -12,6 +12,7 @@ public enum OCRRunOutcome: Sendable {
 @MainActor
 public final class LookupViewModel: ObservableObject {
     public let engine: LexiSnapEngineClient
+    public let updateService: UpdateService
     private let aiClient: AIStreamClient
     private let speechService: SpeechService
     private let ocrService: OCRService
@@ -33,6 +34,7 @@ public final class LookupViewModel: ObservableObject {
     }
     @Published public var focusInputToken: UUID = UUID()
     @Published public var settingsOpenToken: UUID = UUID()
+    @Published public var selectedSettingsTab: Int = 0
 
     public var onPinStateChanged: (@MainActor (Bool) -> Void)?
     public var onHotKeysChanged: (@MainActor (AppSettings) -> Void)?
@@ -66,12 +68,14 @@ public final class LookupViewModel: ObservableObject {
         engine: LexiSnapEngineClient,
         aiClient: AIStreamClient = AIStreamClient(),
         speechService: SpeechService = SpeechService(),
-        ocrService: OCRService = OCRService()
+        ocrService: OCRService = OCRService(),
+        updateService: UpdateService = UpdateService()
     ) {
         self.engine = engine
         self.aiClient = aiClient
         self.speechService = speechService
         self.ocrService = ocrService
+        self.updateService = updateService
 
         self.settings = (try? engine.getSettings()) ?? AppSettings()
         self.dictionaryStatus = (try? engine.dictionaryStatus()) ?? DictionaryStatus(

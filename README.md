@@ -1,8 +1,8 @@
 # LexiSnap
 
-**极速、轻量、零 WebView 的 macOS 原生中英双向划词词典与 AI 流式翻译工具。**
+**极速、轻量、零 WebView 的跨平台原生中英双向划词词典与 AI 流式翻译工具（支持 macOS / iOS / Windows）。**
 
-采用 **跨平台 Rust 核心引擎（`core/`） + macOS 纯原生 SwiftUI / AppKit 壳（`Sources/`）** 架构：彻底告别 Electron / WebView 内存占用与冷启动卡顿，安装包仅约 **5 MB**，离线查词耗时 **< 5ms**，同时保持核心引擎可跨 macOS / Windows / Linux / 移动端共享维护。
+采用 **跨平台 Rust 核心引擎（`core/`） + 各端纯原生壳（macOS SwiftUI/AppKit · iOS SwiftUI · Windows WPF）** 架构：彻底告别 Electron / WebView 内存占用与冷启动卡顿，离线查词耗时 **< 5ms**，三端共用同一套 Rust 核心引擎与 77 万词 ECDICT 离线词库。
 
 ---
 
@@ -41,20 +41,34 @@
 
 ## 安装与使用
 
-### 方式一：下载 GitHub Release 预编译包（推荐）
+前往本仓库 [Releases](https://github.com/RyderSoul/LexiSnap/releases) 页面下载对应平台的预编译包（每个安装包均附带 `.sha256` 校验文件）：
 
-1. 前往本仓库 [Releases](https://github.com/RyderSoul/LexiSnap/releases) 页面，下载最新 `LexiSnap-vX.Y.Z-macos-arm64.zip`。
-2. 解压后将 `LexiSnap.app` 拖入 `/Applications`。
-3. 由于开源发布包未经过 Apple 公证（Notarization），首次运行前请在终端移除隔离属性：
+### macOS（Apple Silicon / arm64）
+
+1. 下载 `LexiSnap-vX.Y.Z-macos-arm64.zip` 并解压，将 `LexiSnap.app` 拖入 `/Applications`。
+2. 首次运行前移除未公证应用的隔离属性：
 
 ```bash
 xattr -cr /Applications/LexiSnap.app
 open /Applications/LexiSnap.app
 ```
 
-> **提示**：可在菜单栏图标 → **偏好设置 (`⌘,`)** → **快捷键与权限** 中开启「登录时自动启动 LexiSnap」。
+> **软件内更新**：菜单栏点击「检查更新 (GitHub)...」或在「偏好设置 → 快捷键与权限」中可自动检测新版、校验 SHA-256 并原地原子替换重启。
 
-### 方式二：导入完整版 ECDICT 77 万词离线词库（强烈推荐）
+### iOS（单证书侧载版 / iOS 17+）
+
+1. 下载 `LexiSnap-vX.Y.Z-ios-unsigned.ipa`（单 Target、零 App Extension，单证书 P12 / AltStore / SideStore / Sideloadly 可直接重签安装）。
+2. 核心功能与桌面端一致：中英双向离线词典、AI 6 模式流式精解、上游模型自动探测、拍照/相册离线 Vision OCR、原生美/英发音。
+3. **快捷指令一键截屏翻译**：内置原生 App Intents（「用 LexiSnap 查词」「用 LexiSnap 离线 OCR」），可在 iOS「快捷指令」中绑定到操作按钮或轻点背面两下，实现「截屏 → 自动离线 OCR 翻译」。
+4. 在 App「设置」页通过系统「文件」App（支持 iCloud Drive）即可导入完整 `stardict.db` 与个人 `VOCAB.md`。
+
+### Windows（x64 / Windows 10 2004+ / Windows 11）
+
+1. 下载 `LexiSnap-vX.Y.Z-windows-x64.zip` 解压到任意目录，双击 `LexiSnap.exe` 运行（纯原生 WPF + 静态链接 CRT 的 `lexisnap_core.dll`，零 WebView，无需额外安装 VC++ 运行时）。
+2. 默认全局快捷键：`Alt+D` 划词查词 / 翻译、`Alt+Shift+L` 唤起浮窗、`Alt+Shift+O` 区域截图离线 OCR。
+3. 完整 77 万 `stardict.db` 可直接放入 `%APPDATA%\LexiSnap\stardict.db` 或在设置页手动选择路径。
+
+### 导入完整版 ECDICT 77 万词离线词库（三端通用，强烈推荐）
 
 安装包已内置开箱即用的精简示例库。如需完整的 **~77 万词条** 离线中英双向词典，执行以下任一命令即可（无需修改设置，重启或保存路径后自动生效）：
 
@@ -139,7 +153,15 @@ swift test
 # 3. 一键构建并打包 build/LexiSnap.app（含静态链接校验与自检）
 ./scripts/build_app.sh
 
-# 运行打包产物
+# 4. 构建 iOS 未签名 .ipa（需 Xcode + rustup target add aarch64-apple-ios）
+./scripts/build_ios_ipa.sh
+
+# 5. Windows 端构建（在 Windows x64 上执行）
+# $env:RUSTFLAGS="-C target-feature=+crt-static"
+# cargo build --release --manifest-path core/Cargo.toml
+# dotnet publish windows/LexiSnap.Windows/LexiSnap.Windows.csproj -c Release -r win-x64 --self-contained true
+
+# 运行 macOS 打包产物
 open build/LexiSnap.app
 ```
 
@@ -162,13 +184,17 @@ LexiSnap/
 │       └── bin/lexisnap-cli.rs
 ├── Sources/
 │   ├── CLexiSnapCore/         # C-FFI Swift modulemap 桥接层
-│   ├── LexiSnapBridge/        # Swift 6 类型安全封装 + URLSession SSE 流式与模型探测
-│   └── LexiSnapApp/           # macOS 原生层（NSPanel、菜单栏、热键、取词、Vision OCR、发音）
+│   ├── LexiSnapBridge/        # Swift 6 类型安全封装 + URLSession SSE 流式与模型探测（macOS / iOS 共享）
+│   └── LexiSnapApp/           # macOS 原生层（NSPanel、菜单栏、热键、取词、Vision OCR、发音、应用内更新）
+├── ios/                       # iOS 原生 SwiftUI 单 Target 工程（XCFramework、Vision OCR、App Intents）
+├── windows/                   # Windows 原生 .NET 8 WPF 工程（P/Invoke、UIA、WinRT OCR、系统托盘）
+├── .github/workflows/         # GitHub Actions 三端 CI 与自动发版工作流
 ├── Tests/LexiSnapTests/       # Swift ↔ Rust FFI 集成测试
 ├── Resources/                 # Info.plist、应用图标、内置精简示例词库
 └── scripts/
     ├── build_ecdict.py        # 示例库生成 & 完整 ECDICT 下载转换脚本
-    └── build_app.sh           # 一键编译、签名、校验并组装 .app
+    ├── build_app.sh           # 一键编译、签名、校验并组装 macOS .app
+    └── build_ios_ipa.sh       # 一键编译 Rust XCFramework 并打包未签名 iOS .ipa
 ```
 
 更多架构细节见 [DESIGN.md](DESIGN.md)。

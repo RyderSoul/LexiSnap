@@ -1,0 +1,382 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000010000000000000001 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000001 /* Models.swift */; };
+		A10000020000000000000001 /* LexiSnapEngineClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000001 /* LexiSnapEngineClient.swift */; };
+		A10000030000000000000001 /* AIStreamClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000030000000000000001 /* AIStreamClient.swift */; };
+		A10000040000000000000001 /* LexiSnapIOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000040000000000000001 /* LexiSnapIOSApp.swift */; };
+		A10000050000000000000001 /* IOSLookupViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000050000000000000001 /* IOSLookupViewModel.swift */; };
+		A10000060000000000000001 /* IOSFoundationCompat.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000060000000000000001 /* IOSFoundationCompat.swift */; };
+		A10000070000000000000001 /* IOSSpeechService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000070000000000000001 /* IOSSpeechService.swift */; };
+		A10000080000000000000001 /* IOSMarkdownTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000080000000000000001 /* IOSMarkdownTextView.swift */; };
+		A10000090000000000000001 /* IOSOCRService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000090000000000000001 /* IOSOCRService.swift */; };
+		A10000100000000000000001 /* LookupTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000100000000000000001 /* LookupTabView.swift */; };
+		A10000110000000000000001 /* OCRTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000110000000000000001 /* OCRTabView.swift */; };
+		A10000120000000000000001 /* SettingsTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000120000000000000001 /* SettingsTabView.swift */; };
+		A10000130000000000000001 /* LexiSnapAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000130000000000000001 /* LexiSnapAppIntents.swift */; };
+		A10000140000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B10000140000000000000001 /* Assets.xcassets */; };
+		A10000150000000000000001 /* sample_ecdict.sqlite in Resources */ = {isa = PBXBuildFile; fileRef = B10000150000000000000001 /* sample_ecdict.sqlite */; };
+		A10000160000000000000001 /* LexiSnapCore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = B10000160000000000000001 /* LexiSnapCore.xcframework */; };
+		A10000170000000000000001 /* libsqlite3.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = B10000170000000000000001 /* libsqlite3.tbd */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		B10000010000000000000001 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Models.swift; path = ../Sources/LexiSnapBridge/Models.swift; sourceTree = SOURCE_ROOT; };
+		B10000020000000000000001 /* LexiSnapEngineClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LexiSnapEngineClient.swift; path = ../Sources/LexiSnapBridge/LexiSnapEngineClient.swift; sourceTree = SOURCE_ROOT; };
+		B10000030000000000000001 /* AIStreamClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AIStreamClient.swift; path = ../Sources/LexiSnapBridge/AIStreamClient.swift; sourceTree = SOURCE_ROOT; };
+		B10000040000000000000001 /* LexiSnapIOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexiSnapIOSApp.swift; sourceTree = "<group>"; };
+		B10000050000000000000001 /* IOSLookupViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOSLookupViewModel.swift; sourceTree = "<group>"; };
+		B10000060000000000000001 /* IOSFoundationCompat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOSFoundationCompat.swift; sourceTree = "<group>"; };
+		B10000070000000000000001 /* IOSSpeechService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOSSpeechService.swift; sourceTree = "<group>"; };
+		B10000080000000000000001 /* IOSMarkdownTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOSMarkdownTextView.swift; sourceTree = "<group>"; };
+		B10000090000000000000001 /* IOSOCRService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOSOCRService.swift; sourceTree = "<group>"; };
+		B10000100000000000000001 /* LookupTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookupTabView.swift; sourceTree = "<group>"; };
+		B10000110000000000000001 /* OCRTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRTabView.swift; sourceTree = "<group>"; };
+		B10000120000000000000001 /* SettingsTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTabView.swift; sourceTree = "<group>"; };
+		B10000130000000000000001 /* LexiSnapAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexiSnapAppIntents.swift; sourceTree = "<group>"; };
+		B10000140000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B10000150000000000000001 /* sample_ecdict.sqlite */ = {isa = PBXFileReference; lastKnownFileType = file; name = sample_ecdict.sqlite; path = ../Resources/sample_ecdict.sqlite; sourceTree = SOURCE_ROOT; };
+		B10000160000000000000001 /* LexiSnapCore.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = LexiSnapCore.xcframework; path = Frameworks/LexiSnapCore.xcframework; sourceTree = SOURCE_ROOT; };
+		B10000170000000000000001 /* libsqlite3.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libsqlite3.tbd; path = usr/lib/libsqlite3.tbd; sourceTree = SDKROOT; };
+		B10000180000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B10000990000000000000001 /* LexiSnap.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LexiSnap.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F10000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000160000000000000001 /* LexiSnapCore.xcframework in Frameworks */,
+				A10000170000000000000001 /* libsqlite3.tbd in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		C10000010000000000000001 /* Root */ = {
+			isa = PBXGroup;
+			children = (
+				C10000020000000000000001 /* LexiSnapIOS */,
+				C10000070000000000000001 /* SharedBridge */,
+				C10000080000000000000001 /* SharedResources */,
+				C10000090000000000000001 /* Frameworks */,
+				C10000100000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C10000020000000000000001 /* LexiSnapIOS */ = {
+			isa = PBXGroup;
+			children = (
+				B10000040000000000000001 /* LexiSnapIOSApp.swift */,
+				B10000050000000000000001 /* IOSLookupViewModel.swift */,
+				C10000030000000000000001 /* Support */,
+				C10000040000000000000001 /* Services */,
+				C10000050000000000000001 /* Views */,
+				C10000060000000000000001 /* Intents */,
+				B10000140000000000000001 /* Assets.xcassets */,
+				B10000180000000000000001 /* Info.plist */,
+			);
+			path = LexiSnapIOS;
+			sourceTree = "<group>";
+		};
+		C10000030000000000000001 /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				B10000060000000000000001 /* IOSFoundationCompat.swift */,
+				B10000070000000000000001 /* IOSSpeechService.swift */,
+				B10000080000000000000001 /* IOSMarkdownTextView.swift */,
+			);
+			path = Support;
+			sourceTree = "<group>";
+		};
+		C10000040000000000000001 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				B10000090000000000000001 /* IOSOCRService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		C10000050000000000000001 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				B10000100000000000000001 /* LookupTabView.swift */,
+				B10000110000000000000001 /* OCRTabView.swift */,
+				B10000120000000000000001 /* SettingsTabView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		C10000060000000000000001 /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				B10000130000000000000001 /* LexiSnapAppIntents.swift */,
+			);
+			path = Intents;
+			sourceTree = "<group>";
+		};
+		C10000070000000000000001 /* SharedBridge */ = {
+			isa = PBXGroup;
+			children = (
+				B10000010000000000000001 /* Models.swift */,
+				B10000020000000000000001 /* LexiSnapEngineClient.swift */,
+				B10000030000000000000001 /* AIStreamClient.swift */,
+			);
+			name = SharedBridge;
+			sourceTree = "<group>";
+		};
+		C10000080000000000000001 /* SharedResources */ = {
+			isa = PBXGroup;
+			children = (
+				B10000150000000000000001 /* sample_ecdict.sqlite */,
+			);
+			name = SharedResources;
+			sourceTree = "<group>";
+		};
+		C10000090000000000000001 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				B10000160000000000000001 /* LexiSnapCore.xcframework */,
+				B10000170000000000000001 /* libsqlite3.tbd */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		C10000100000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B10000990000000000000001 /* LexiSnap.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D10000010000000000000001 /* LexiSnapIOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E10000020000000000000001 /* Build configuration list for PBXNativeTarget "LexiSnapIOS" */;
+			buildPhases = (
+				S10000010000000000000001 /* Sources */,
+				F10000010000000000000001 /* Frameworks */,
+				R10000010000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LexiSnapIOS;
+			productName = LexiSnap;
+			productReference = B10000990000000000000001 /* LexiSnap.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		P10000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					D10000010000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = E10000010000000000000001 /* Build configuration list for PBXProject "LexiSnapIOS" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = zh_CN;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				zh_CN,
+				en,
+				Base,
+			);
+			mainGroup = C10000010000000000000001 /* Root */;
+			productRefGroup = C10000100000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D10000010000000000000001 /* LexiSnapIOS */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		R10000010000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000140000000000000001 /* Assets.xcassets in Resources */,
+				A10000150000000000000001 /* sample_ecdict.sqlite in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		S10000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000010000000000000001 /* Models.swift in Sources */,
+				A10000020000000000000001 /* LexiSnapEngineClient.swift in Sources */,
+				A10000030000000000000001 /* AIStreamClient.swift in Sources */,
+				A10000040000000000000001 /* LexiSnapIOSApp.swift in Sources */,
+				A10000050000000000000001 /* IOSLookupViewModel.swift in Sources */,
+				A10000060000000000000001 /* IOSFoundationCompat.swift in Sources */,
+				A10000070000000000000001 /* IOSSpeechService.swift in Sources */,
+				A10000080000000000000001 /* IOSMarkdownTextView.swift in Sources */,
+				A10000090000000000000001 /* IOSOCRService.swift in Sources */,
+				A10000100000000000000001 /* LookupTabView.swift in Sources */,
+				A10000110000000000000001 /* OCRTabView.swift in Sources */,
+				A10000120000000000000001 /* SettingsTabView.swift in Sources */,
+				A10000130000000000000001 /* LexiSnapAppIntents.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		E20000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		E20000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		E20000030000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				ENABLE_BITCODE = NO;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/Frameworks",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = LexiSnapIOS/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lexisnap.ios;
+				PRODUCT_MODULE_NAME = LexiSnapIOS;
+				PRODUCT_NAME = LexiSnap;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E20000040000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				ENABLE_BITCODE = NO;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/Frameworks",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = LexiSnapIOS/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lexisnap.ios;
+				PRODUCT_MODULE_NAME = LexiSnapIOS;
+				PRODUCT_NAME = LexiSnap;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		E10000010000000000000001 /* Build configuration list for PBXProject "LexiSnapIOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E20000010000000000000001 /* Debug */,
+				E20000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E10000020000000000000001 /* Build configuration list for PBXNativeTarget "LexiSnapIOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E20000030000000000000001 /* Debug */,
+				E20000040000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = P10000010000000000000001 /* Project object */;
+}

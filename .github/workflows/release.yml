@@ -1,0 +1,318 @@
+name: Release (macOS / iOS / Windows)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.2.0; defaults to version in Resources/Info.plist)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref_name }}-${{ inputs.tag || 'auto' }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Resolve Release Tag
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine and validate tag and version
+        id: meta
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [[ "${EVENT_NAME}" == "push" ]]; then
+            RAW_TAG="${GITHUB_REF_NAME}"
+          elif [[ -n "${INPUT_TAG}" ]]; then
+            RAW_TAG="${INPUT_TAG}"
+          else
+            PLIST_VER="$(python3 -c "import plistlib; print(plistlib.load(open('Resources/Info.plist','rb')).get('CFBundleShortVersionString','0.2.0'))")"
+            RAW_TAG="v${PLIST_VER}"
+          fi
+
+          if [[ ! "${RAW_TAG}" =~ ^[vV]?[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "Error: Invalid release tag format: '${RAW_TAG}'. Expected vX.Y.Z (optional -prerelease)." >&2
+            exit 1
+          fi
+
+          VERSION="${RAW_TAG#[vV]}"
+          TAG="v${VERSION}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Resolved release TAG=${TAG}, VERSION=${VERSION}"
+
+  build-macos-ios:
+    name: Build macOS (.zip) & iOS (.ipa)
+    needs: prepare
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain with iOS target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core
+
+      - name: Build macOS native app bundle
+        env:
+          CODESIGN_IDENTITY: "-"
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: ./scripts/build_app.sh
+
+      - name: Package macOS release zip & SHA-256
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-artifacts
+          MAC_ZIP="LexiSnap-${TAG}-macos-arm64.zip"
+          (
+            cd build
+            ditto -c -k --sequesterRsrc --keepParent LexiSnap.app "../release-artifacts/${MAC_ZIP}"
+          )
+          (
+            cd release-artifacts
+            shasum -a 256 "${MAC_ZIP}" > "${MAC_ZIP}.sha256"
+          )
+
+      - name: Build unsigned iOS IPA
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          IOS_SKIP_SIM: "1"
+        run: ./scripts/build_ios_ipa.sh
+
+      - name: Stage iOS IPA & SHA-256
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          set -euo pipefail
+          IPA_NAME="LexiSnap-${TAG}-ios-unsigned.ipa"
+          cp "build/${IPA_NAME}" "release-artifacts/${IPA_NAME}"
+          (
+            cd release-artifacts
+            shasum -a 256 "${IPA_NAME}" > "${IPA_NAME}.sha256"
+          )
+          ls -lh release-artifacts
+
+      - name: Upload macOS & iOS release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-ios-artifacts
+          path: release-artifacts/*
+          if-no-files-found: error
+
+  build-windows:
+    name: Build Windows x64 (.zip)
+    needs: prepare
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Print .NET SDK version
+        shell: pwsh
+        run: dotnet --version
+
+      - name: Build Rust Core DLL (Release, static CRT)
+        env:
+          RUSTFLAGS: "-C target-feature=+crt-static"
+        run: cargo build --release --manifest-path core/Cargo.toml
+
+      - name: Verify lexisnap_core.dll has no VCRUNTIME140 dependency
+        shell: pwsh
+        run: |
+          $dll = "core\target\release\lexisnap_core.dll"
+          if (-not (Test-Path $dll)) {
+            throw "Expected native DLL not found at $dll"
+          }
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $dumpbin = $null
+          if (Test-Path $vswhere) {
+            $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+            if ($vsPath) {
+              $dumpbin = Get-ChildItem -Path "$vsPath\VC\Tools\MSVC" -Filter "dumpbin.exe" -Recurse -ErrorAction SilentlyContinue |
+                Where-Object { $_.FullName -match "Hostx64\\x64" } |
+                Select-Object -First 1 -ExpandProperty FullName
+            }
+          }
+          if ($dumpbin) {
+            $deps = & $dumpbin /dependents $dll | Out-String
+            Write-Host $deps
+            if ($deps -match "VCRUNTIME140") {
+              throw "lexisnap_core.dll depends on VCRUNTIME140! Expected static CRT (+crt-static)."
+            }
+          } else {
+            $ascii = [System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes($dll))
+            if ($ascii -match "VCRUNTIME140\.dll") {
+              throw "lexisnap_core.dll references VCRUNTIME140.dll! Expected static CRT (+crt-static)."
+            }
+            Write-Host "Verified via import scan: no VCRUNTIME140.dll reference."
+          }
+
+      - name: Publish self-contained Windows x64 WPF client
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          dotnet publish windows/LexiSnap.Windows/LexiSnap.Windows.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:Version=$env:VERSION `
+            -o publish/LexiSnap
+
+      - name: Run smoke test on published Windows binary from isolated empty cwd
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path "publish\LexiSnap\LexiSnap.exe").Path
+          $emptyCwd = Join-Path $env:RUNNER_TEMP "lexisnap_release_smoke_cwd"
+          New-Item -ItemType Directory -Force -Path $emptyCwd | Out-Null
+          $stdoutFile = Join-Path $emptyCwd "smoke_out.txt"
+          $stderrFile = Join-Path $emptyCwd "smoke_err.txt"
+          $proc = Start-Process -FilePath $exe -ArgumentList "--smoke-test" -WorkingDirectory $emptyCwd -NoNewWindow -PassThru -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
+          $proc.WaitForExit()
+          if (Test-Path $stdoutFile) { Get-Content $stdoutFile -Encoding UTF8 }
+          if (Test-Path $stderrFile) { Get-Content $stderrFile -Encoding UTF8 }
+          if ($proc.ExitCode -ne 0) {
+            throw "Published LexiSnap.exe --smoke-test failed with exit code $($proc.ExitCode)"
+          }
+
+      - name: Package Windows x64 zip & SHA-256
+        shell: pwsh
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          New-Item -ItemType Directory -Force -Path "release-artifacts" | Out-Null
+          $zipName = "LexiSnap-$($env:TAG)-windows-x64.zip"
+          $zipPath = "release-artifacts\$zipName"
+          Compress-Archive -Path "publish\LexiSnap\*" -DestinationPath $zipPath -Force
+          $hash = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $zipName" | Set-Content -Path "$zipPath.sha256" -Encoding Ascii
+          Get-ChildItem release-artifacts
+
+      - name: Upload Windows release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-artifacts
+          path: release-artifacts/*
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs:
+      - prepare
+      - build-macos-ios
+      - build-windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download all platform artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+          merge-multiple: true
+
+      - name: Verify expected artifacts exist
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          set -euo pipefail
+          ls -lh release-artifacts
+          for f in \
+            "LexiSnap-${TAG}-macos-arm64.zip" \
+            "LexiSnap-${TAG}-macos-arm64.zip.sha256" \
+            "LexiSnap-${TAG}-ios-unsigned.ipa" \
+            "LexiSnap-${TAG}-ios-unsigned.ipa.sha256" \
+            "LexiSnap-${TAG}-windows-x64.zip" \
+            "LexiSnap-${TAG}-windows-x64.zip.sha256"
+          do
+            if [[ ! -f "release-artifacts/$f" ]]; then
+              echo "Missing expected artifact: $f" >&2
+              exit 1
+            fi
+          done
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          set -euo pipefail
+          cat > release_notes.md <<EOF
+          ## LexiSnap ${TAG}
+
+          零 WebView、共享 Rust 核心引擎（\`lexisnap_core\`）的跨平台原生轻量查词与 AI 精解工具。
+
+          ### 下载与安装说明
+
+          #### macOS (Apple Silicon)
+          - 文件：\`LexiSnap-${TAG}-macos-arm64.zip\`（附 \`.sha256\` 校验文件）
+          - 解压后将 \`LexiSnap.app\` 拖入 \`/Applications\`。
+          - 首次打开如遇未公证拦截，请在终端执行：
+            \`\`\`bash
+            xattr -cr /Applications/LexiSnap.app
+            \`\`\`
+          - 在「系统设置 → 隐私与安全性」中按需授予「辅助功能」（全局划词）与「屏幕录制」（离线截图 OCR）。
+
+          #### Windows (x64, Windows 10 2004+ / Windows 11)
+          - 文件：\`LexiSnap-${TAG}-windows-x64.zip\`（已包含自包含 .NET 8 运行时、静态 CRT \`lexisnap_core.dll\` 与内置示例词库）
+          - 解压到任意目录后直接运行 \`LexiSnap.exe\`，程序常驻系统托盘：
+            - \`Alt+D\`：全局划词查词（优先 UI Automation，失败自动保护原剪贴板并回退）
+            - \`Alt+Shift+L\`：唤起悬浮查词窗
+            - \`Alt+Shift+O\`：区域截图离线 OCR（调用 Windows 原生离线 OCR，默认不自动上传 AI）
+          - 如需 77 万完整离线词典，可在偏好设置中指定本地 \`stardict.db\`。
+
+          #### iOS (iOS 17.0+, 未签名侧载包)
+          - 文件：\`LexiSnap-${TAG}-ios-unsigned.ipa\`（单 Target、零 Extension，普通个人 Apple ID 单证书友好）
+          - 使用 **AltStore / SideStore / Sideloadly** 导入签名安装到 iPhone。
+          - 支持内置「快捷指令」（App Intents）：可配合操作按钮 / 轻点背面实现「截屏 → 离线 OCR 识别查词」。
+          - 可在应用内设置页直接导入完整 \`stardict.db\` 与个人 \`VOCAB.md\`。
+
+          ### 校验和（SHA-256）
+          \`\`\`
+          $(cat release-artifacts/*.sha256)
+          \`\`\`
+          EOF
+
+          if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release edit "${TAG}" --repo "${GITHUB_REPOSITORY}" --title "LexiSnap ${TAG}" --notes-file release_notes.md
+            gh release upload "${TAG}" --repo "${GITHUB_REPOSITORY}" release-artifacts/* --clobber
+          else
+            gh release create "${TAG}" release-artifacts/* --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" --title "LexiSnap ${TAG}" --notes-file release_notes.md
+          fi

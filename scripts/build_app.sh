@@ -35,6 +35,14 @@ mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 cp "$EXECUTABLE" "$MACOS_DIR/LexiSnapApp"
 chmod +x "$MACOS_DIR/LexiSnapApp"
 cp "$ROOT_DIR/Resources/Info.plist" "$CONTENTS_DIR/Info.plist"
+if [[ -n "${VERSION:-}" ]]; then
+    CLEAN_VERSION="${VERSION#v}"
+    CLEAN_VERSION="${CLEAN_VERSION#V}"
+    /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $CLEAN_VERSION" "$CONTENTS_DIR/Info.plist"
+fi
+if [[ -n "${BUILD_NUMBER:-}" ]]; then
+    /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$CONTENTS_DIR/Info.plist"
+fi
 cp "$ROOT_DIR/Resources/sample_ecdict.sqlite" "$RESOURCES_DIR/sample_ecdict.sqlite"
 if [[ -f "$ROOT_DIR/Resources/AppIcon.icns" ]]; then
     cp "$ROOT_DIR/Resources/AppIcon.icns" "$RESOURCES_DIR/AppIcon.icns"

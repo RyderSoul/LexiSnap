@@ -7,6 +7,7 @@ public final class MenuBarController: NSObject {
     private let onSelectionLookup: @MainActor () -> Void
     private let onOCRLookup: @MainActor () -> Void
     private let onOpenSettings: @MainActor () -> Void
+    private let onCheckUpdates: @MainActor () -> Void
     private var quickItem: NSMenuItem?
     private var selItem: NSMenuItem?
     private var ocrItem: NSMenuItem?
@@ -15,13 +16,15 @@ public final class MenuBarController: NSObject {
         onQuickLookup: @escaping @MainActor () -> Void,
         onSelectionLookup: @escaping @MainActor () -> Void,
         onOCRLookup: @escaping @MainActor () -> Void,
-        onOpenSettings: @escaping @MainActor () -> Void
+        onOpenSettings: @escaping @MainActor () -> Void,
+        onCheckUpdates: @escaping @MainActor () -> Void = {}
     ) {
         self.statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         self.onQuickLookup = onQuickLookup
         self.onSelectionLookup = onSelectionLookup
         self.onOCRLookup = onOCRLookup
         self.onOpenSettings = onOpenSettings
+        self.onCheckUpdates = onCheckUpdates
         super.init()
         configureStatusItem()
     }
@@ -69,6 +72,10 @@ public final class MenuBarController: NSObject {
         settingsItem.target = self
         menu.addItem(settingsItem)
 
+        let updateItem = NSMenuItem(title: "检查更新 (GitHub)...", action: #selector(handleCheckUpdates), keyEquivalent: "")
+        updateItem.target = self
+        menu.addItem(updateItem)
+
         menu.addItem(.separator())
 
         let quitItem = NSMenuItem(title: "退出 LexiSnap", action: #selector(handleQuit), keyEquivalent: "q")
@@ -82,5 +89,6 @@ public final class MenuBarController: NSObject {
     @objc private func handleSelectionLookup() { onSelectionLookup() }
     @objc private func handleOCRLookup() { onOCRLookup() }
     @objc private func handleOpenSettings() { onOpenSettings() }
+    @objc private func handleCheckUpdates() { onCheckUpdates() }
     @objc private func handleQuit() { NSApp.terminate(nil) }
 }
