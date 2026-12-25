@@ -1,0 +1,16 @@
+.DS_Store
+/.build
+/.swiftpm
+/build
+/core/target
+*.xcodeproj
+*.xcworkspace
+xcuserdata/
+DerivedData/
+.env
+*.local
+# Large user-downloaded ECDICT files (keep bundled starter sample_ecdict.sqlite tracked)
+Resources/stardict.db
+Resources/ecdict.csv
+Resources/ecdict.sqlite
+*.csv

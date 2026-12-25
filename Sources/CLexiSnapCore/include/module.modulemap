@@ -1,0 +1,4 @@
+module CLexiSnapCore {
+    header "lexisnap_core.h"
+    export *
+}
