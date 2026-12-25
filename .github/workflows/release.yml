@@ -222,7 +222,7 @@ jobs:
           $zipPath = "release-artifacts\$zipName"
           Compress-Archive -Path "publish\LexiSnap\*" -DestinationPath $zipPath -Force
           $hash = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  $zipName" | Set-Content -Path "$zipPath.sha256" -Encoding Ascii
+          [System.IO.File]::WriteAllText("$zipPath.sha256", "$hash  $zipName`n", [System.Text.UTF8Encoding]::new($false))
           Get-ChildItem release-artifacts
 
       - name: Upload Windows release artifacts
